@@ -66,10 +66,16 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(
-                "http://localhost:4200",
+        // Patrones en vez de una lista fija: cada despliegue levanta su propio túnel de ngrok con
+        // un dominio distinto, y el Origin que manda el navegador es siempre el de la página
+        // (aunque las llamadas salgan por el API Gateway). Con setAllowedOrigins habría que tocar
+        // el código en cada despliegue; setAllowedOriginPatterns sí admite comodines.
+        config.setAllowedOriginPatterns(List.of(
                 "http://localhost",
-                "https://handoff-sprint-protrude.ngrok-free.dev"
+                "http://localhost:*",
+                "https://*.ngrok-free.dev",
+                "https://*.ngrok-free.app",
+                "https://*.ngrok.io"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
